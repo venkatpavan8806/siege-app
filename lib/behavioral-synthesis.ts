@@ -5,7 +5,7 @@
 // one prioritized next action.
 //
 // AI/BYOK disclosure: uses the Groq API directly with our own key, model
-// llama-3.3-70b-versatile, server-side only.
+// openai/gpt-oss-120b, server-side only.
 //
 // Threat model note: signal messages embed asset names, which are
 // user-supplied (via AddAssetForm), not attacker-controlled external
@@ -13,7 +13,7 @@
 // still treated as untrusted data out of caution, same pattern.
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 
 export type BehavioralSynthesis = {
   summary: string;
@@ -70,7 +70,10 @@ export async function synthesizeBehavioralSignals(
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 300,
+        // Reasoning tokens count toward this cap, so leave room for the JSON.
+        max_completion_tokens: 2048,
+        reasoning_effort: "low",
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: userPrompt },

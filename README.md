@@ -17,11 +17,21 @@ Monitors registered website URLs for content changes, classifies changes as **be
 
 ---
 
+## Run locally (no external database)
+
+```bash
+npm install
+npx playwright install chromium   # for screenshots
+npm run local
+```
+
+Opens on http://localhost:3000. The first run creates `.env`, a local Postgres in `.pgdata/`, and two users: `tryitout@example.com` / `tryitout` (ANALYST) and `admin@example.com` (ADMIN, password is `SEED_ADMIN_PASSWORD` in `.env`). Set `GROQ_API_KEY` in `.env` and restart to enable AI risk scoring; without it, changes are still flagged for manual review. Assets with AUTO-SCAN on are scanned every 15 minutes while the app runs (change with `AUTO_SCAN_MINUTES` in `.env`).
+
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env      # fill in DATABASE_URL, SESSION_SECRET, ANTHROPIC_API_KEY
+cp .env.example .env      # fill in DATABASE_URL, SESSION_SECRET, GROQ_API_KEY
 npx prisma migrate dev --name init
 npm run dev
 ```
@@ -34,7 +44,7 @@ Seed at least one `ADMIN` user manually (no public signup route ships in this bu
 |---|---|
 | `DATABASE_URL` | Postgres connection string used by Prisma for all app data (users, assets, alerts, audit log) |
 | `SESSION_SECRET` | Signing secret for httpOnly session cookies |
-| `ANTHROPIC_API_KEY` | Server-side-only key used to call the Anthropic API for defacement risk classification (see below) |
+| `GROQ_API_KEY` | Server-side-only key used to call the Groq API for defacement risk classification (see below) |
 
 All credentials are read from server-side environment variables at deployment time. There is no in-app UI to view, change, or swap credentials — this is intentional, not an oversight.
 
@@ -42,7 +52,7 @@ All credentials are read from server-side environment variables at deployment ti
 
 ## AI / BYOK Disclosure
 
-Risk classification (`lib/llm-risk-scoring.ts`) calls the **Anthropic API** directly using our own API key, model `claude-sonnet-4-6`. The key is read from `ANTHROPIC_API_KEY` and used **server-side only** — it is never sent to the client, exposed in any API response, or logged. No mocked or rule-based logic stands in for this feature; every classification is a real model call.
+Risk classification (`lib/llm-risk-scoring.ts`) calls the **Groq API** directly using our own API key, model `openai/gpt-oss-120b`. The key is read from `GROQ_API_KEY` and used **server-side only** — it is never sent to the client, exposed in any API response, or logged. No mocked or rule-based logic stands in for this feature; every classification is a real model call.
 
 ---
 
@@ -94,7 +104,7 @@ Log in at `/login` with these credentials to get an authenticated starting point
 
 - `lib/rbac.ts` — role + auth checks, called first in every API route
 - `lib/ssrf-guard.ts` — outbound fetch protections for user-supplied URLs
-- `lib/llm-risk-scoring.ts` — LLM-based defacement classification (Anthropic API, server-side only)
+- `lib/llm-risk-scoring.ts` — LLM-based defacement classification (Groq API, server-side only)
 - `app/api/alerts/[id]/route.ts` — alert acknowledge/resolve logic (ownership + role-gated)
 - `app/api/assets/**` — asset creation/check endpoints
 - Full architecture notes and known limitations are in `README.md`

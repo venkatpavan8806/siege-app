@@ -88,7 +88,7 @@ export default function ScreenshotCompareClient({
                     <h2 className="text-[11px] font-bold tracking-widest text-[#8c9baf] mb-3 uppercase">
                         Current Screenshot
                     </h2>
-                    <div className="border border-[var(--border-dim)] bg-[rgba(5,8,11,0.5)] min-h-[300px] flex items-center justify-center overflow-auto max-h-[600px]">
+                    <div className="border border-[var(--border-dim)] bg-[rgba(5,8,11,0.5)] overflow-y-auto overflow-x-hidden max-h-[600px]">
                         {after.screenshotPath ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img

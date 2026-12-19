@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "local": "node local/start.mjs",
     "build": "next build",
     "start": "next start",
     "postinstall": "prisma generate",
@@ -14,17 +15,19 @@
     "@prisma/client": "^5.18.0",
     "bcryptjs": "^2.4.3",
     "jose": "^5.6.3",
-    "next": "^14.2.0",
+    "next": "^16.5.3",
     "playwright": "^1.61.1",
-    "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.2",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.14.0",
-    "@types/react": "^18.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.5.3",
+    "embedded-postgres": "^18.4.0-beta.17",
     "postcss": "^8.5.19",
     "prisma": "^5.18.0",
     "tailwindcss": "^4.3.2",

@@ -30,7 +30,7 @@ function severityColor(severity: string): string {
   }
 }
 
-export default function AlertsPanel() {
+export default function AlertsPanel({ canResolve }: { canResolve: boolean }) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +56,8 @@ export default function AlertsPanel() {
 
   useEffect(() => {
     loadAlerts();
+    window.addEventListener("siege:scan-complete", loadAlerts);
+    return () => window.removeEventListener("siege:scan-complete", loadAlerts);
   }, []);
 
   async function updateStatus(id: string, status: "ACKNOWLEDGED" | "RESOLVED") {
@@ -156,7 +158,7 @@ export default function AlertsPanel() {
                   </p>
               </div>
 
-              {alert.status !== "RESOLVED" && (
+              {(alert.status === "OPEN" || (canResolve && alert.status !== "RESOLVED")) && (
                 <div className="mt-6 pt-4 border-t border-[var(--border-dim)] flex gap-3 justify-end">
                   {alert.status === "OPEN" && (
                     <button
@@ -167,13 +169,15 @@ export default function AlertsPanel() {
                       Acknowledge
                     </button>
                   )}
-                  <button
-                    onClick={() => updateStatus(alert.id, "RESOLVED")}
-                    disabled={updatingId === alert.id}
-                    className="hud-button"
-                  >
-                    Resolve Incident
-                  </button>
+                  {canResolve && (
+                    <button
+                      onClick={() => updateStatus(alert.id, "RESOLVED")}
+                      disabled={updatingId === alert.id}
+                      className="hud-button"
+                    >
+                      Resolve Incident
+                    </button>
+                  )}
                 </div>
               )}
             </div>

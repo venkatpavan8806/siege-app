@@ -12,11 +12,29 @@ type Snapshot = {
     capturedAt: string | Date;
 };
 
-export default function CompareTabs({ snapshots }: { snapshots: Snapshot[] }) {
+type Page = { url: string; snapshots: Snapshot[] };
+
+export default function CompareTabs({ pages }: { pages: Page[] }) {
     const [tab, setTab] = useState<"diff" | "screenshots">("diff");
+    const [pageUrl, setPageUrl] = useState(pages[0].url);
+    const { url, snapshots } = pages.find((p) => p.url === pageUrl) ?? pages[0];
 
     return (
         <div>
+            {pages.length > 1 && (
+                <select
+                    aria-label="Page to compare"
+                    className="hud-select mb-4"
+                    value={url}
+                    onChange={(e) => setPageUrl(e.target.value)}
+                >
+                    {pages.map((p) => (
+                        <option key={p.url} value={p.url}>
+                            {p.url}
+                        </option>
+                    ))}
+                </select>
+            )}
             <div className="flex gap-2 mb-4">
                 <button
                     onClick={() => setTab("diff")}
@@ -41,9 +59,9 @@ export default function CompareTabs({ snapshots }: { snapshots: Snapshot[] }) {
             </div>
 
             {tab === "diff" ? (
-                <SnapshotCompareClient snapshots={snapshots} />
+                <SnapshotCompareClient key={url} snapshots={snapshots} />
             ) : (
-                <ScreenshotCompareClient snapshots={snapshots} />
+                <ScreenshotCompareClient key={url} snapshots={snapshots} />
             )}
         </div>
     );

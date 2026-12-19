@@ -7,7 +7,7 @@ import { allowRequest } from "@/lib/rate-limit";
 import { scanAsset } from "@/lib/scan-asset";
 
 export const POST = withAuthErrors(
-  async (req: Request, { params }: { params: { id: string } }) => {
+  async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
     const session = await requireAuth();
 
     if (!allowRequest(session.userId)) {
@@ -17,7 +17,7 @@ export const POST = withAuthErrors(
       );
     }
 
-    const asset = await prisma.asset.findUnique({ where: { id: params.id } });
+    const asset = await prisma.asset.findUnique({ where: { id: (await params).id } });
 
     if (!asset || (session.role !== "ADMIN" && asset.addedById !== session.userId)) {
       throw new AuthError("Not found", 404);

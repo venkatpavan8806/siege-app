@@ -142,7 +142,10 @@ export async function safeFetch(inputUrl: string): Promise<SafeFetchResult> {
           `Request timed out after ${FETCH_TIMEOUT_MS}ms`
         );
       }
-      throw err;
+      // Refused connection, bad TLS certificate, etc. — the target's
+      // problem, so report it to the user instead of failing with a 500.
+      console.error(`Fetch failed for ${parsed.hostname}:`, err);
+      throw new SsrfBlockedError(`Could not connect to ${parsed.hostname}`);
     } finally {
       clearTimeout(timeout);
     }

@@ -6,4 +6,6 @@ node_modules/
 .DS_Store
 /prisma/migrations/dev.db
 .vercel
-next-env.d.tspublic/snapshots/*.png 
+next-env.d.ts
+public/snapshots/*.png
+.pgdata/

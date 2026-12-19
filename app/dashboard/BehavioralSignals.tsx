@@ -65,6 +65,8 @@ export default function BehavioralSignals() {
       }
     }
     load();
+    window.addEventListener("siege:scan-complete", load);
+    return () => window.removeEventListener("siege:scan-complete", load);
   }, []);
 
   if (loading) {

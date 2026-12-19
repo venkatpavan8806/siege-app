@@ -8,10 +8,10 @@ import { prisma } from "@/lib/db";
 import { requireAuth, AuthError, withAuthErrors } from "@/lib/rbac";
 
 export const GET = withAuthErrors(
-    async (req: Request, { params }: { params: { id: string } }) => {
+    async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
         const session = await requireAuth();
 
-        const asset = await prisma.asset.findUnique({ where: { id: params.id } });
+        const asset = await prisma.asset.findUnique({ where: { id: (await params).id } });
 
         // Same "Not found" whether the asset doesn't exist OR isn't this
         // user's — never split this into 404 vs 403. See app/api/assets/[id]/route.ts

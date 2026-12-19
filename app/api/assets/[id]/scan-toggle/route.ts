@@ -11,7 +11,7 @@ import { requireAuth, AuthError, withAuthErrors } from "@/lib/rbac";
 import { record } from "@/lib/audit";
 
 export const PATCH = withAuthErrors(
-  async (req: Request, { params }: { params: { id: string } }) => {
+  async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
     const session = await requireAuth();
 
     const body = await req.json().catch(() => null);
@@ -24,7 +24,7 @@ export const PATCH = withAuthErrors(
       );
     }
 
-    const asset = await prisma.asset.findUnique({ where: { id: params.id } });
+    const asset = await prisma.asset.findUnique({ where: { id: (await params).id } });
 
     if (!asset || (session.role !== "ADMIN" && asset.addedById !== session.userId)) {
       throw new AuthError("Not found", 404);

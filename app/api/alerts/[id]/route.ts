@@ -15,7 +15,7 @@ import { allowAlertsWrite } from "@/lib/rate-limit";
 const ALLOWED_STATUSES = ["ACKNOWLEDGED", "RESOLVED"] as const;
 
 export const PATCH = withAuthErrors(
-  async (req: Request, { params }: { params: { id: string } }) => {
+  async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
     const session = await requireAuth();
 
     if (!allowAlertsWrite(session.userId)) {
@@ -42,7 +42,7 @@ export const PATCH = withAuthErrors(
     }
 
     const alert = await prisma.alert.findUnique({
-      where: { id: params.id },
+      where: { id: (await params).id },
       include: { asset: true },
     });
 

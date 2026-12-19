@@ -7,7 +7,7 @@ import Link from "next/link";
 export default async function ComparePage({
     params,
 }: {
-    params: { id: string };
+    params: Promise<{ id: string }>;
 }) {
     const session = await getSession();
     if (!session) {
@@ -16,7 +16,7 @@ export default async function ComparePage({
 
     // Ownership check happens server-side against the DB — never trust the URL param alone.
     const asset = await prisma.asset.findUnique({
-        where: { id: params.id },
+        where: { id: (await params).id },
     });
 
     if (!asset) {
@@ -34,8 +34,19 @@ export default async function ComparePage({
     const snapshots = await prisma.snapshot.findMany({
         where: { assetId: asset.id },
         orderBy: { capturedAt: "desc" },
-        take: 50,
+        take: 120,
     });
+
+    // Each scan stores one snapshot per page (base URL + subpages). Group
+    // them so a page is only ever compared against its own history.
+    const byPage = new Map<string, typeof snapshots>();
+    for (const s of snapshots) {
+        const key = s.sourceUrl ?? asset.url;
+        byPage.set(key, [...(byPage.get(key) ?? []), s]);
+    }
+    const pages = Array.from(byPage, ([url, snaps]) => ({ url, snapshots: snaps }))
+        .filter((p) => p.snapshots.length >= 2)
+        .sort((a, b) => Number(b.url === asset.url) - Number(a.url === asset.url));
 
     return (
         <div className="p-6 max-w-7xl mx-auto font-['JetBrains_Mono']">
@@ -58,7 +69,7 @@ export default async function ComparePage({
                 </div>
             </div>
 
-            {snapshots.length < 2 ? (
+            {pages.length === 0 ? (
                 <div className="hud-panel flex flex-col items-center justify-center min-h-[300px]">
                     <p className="text-[#8c9baf] text-[13px] tracking-widest leading-relaxed text-center">
                         &gt; INSUFFICIENT DATA POINTS.<br/>
@@ -67,7 +78,7 @@ export default async function ComparePage({
                     </p>
                 </div>
             ) : (
-                <CompareTabs snapshots={snapshots} />
+                <CompareTabs pages={pages} />
             )}
         </div>
     );

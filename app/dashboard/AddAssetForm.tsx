@@ -57,7 +57,7 @@ export default function AddAssetForm() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         required
-                        className="hud-input pl-8"
+                        className="hud-input !pl-8"
                         placeholder="e.g. Core Database Server"
                     />
                 </div>
@@ -76,7 +76,7 @@ export default function AddAssetForm() {
                         onChange={(e) => setUrl(e.target.value)}
                         required
                         placeholder="https://example.com"
-                        className="hud-input pl-8"
+                        className="hud-input !pl-8"
                     />
                 </div>
             </div>

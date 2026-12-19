@@ -1,7 +1,7 @@
 // lib/llm-risk-scoring.ts
 //
 // AI/BYOK disclosure: this uses the Groq API directly with our own key,
-// model llama-3.3-70b-versatile, called server-side only. Groq was
+// model openai/gpt-oss-120b, called server-side only. Groq was
 // selected over a paid provider given hackathon budget constraints; the
 // prompt-injection defenses and fail-closed design below apply regardless
 // of which model provider is behind the call. Set GROQ_API_KEY in .env —
@@ -22,7 +22,7 @@
 //      never fails open into "safe, no alert."
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const MODEL = "llama-3.3-70b-versatile";
+const MODEL = "openai/gpt-oss-120b";
 
 export type RiskAssessment = {
   aiRiskScore: number; // 0-100
@@ -93,7 +93,10 @@ export async function assessDefacementRisk(
     },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 350,
+      // Reasoning tokens count toward this cap, so leave room for the JSON.
+      max_completion_tokens: 2048,
+      reasoning_effort: "low",
+      response_format: { type: "json_object" },
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: buildUserPrompt(oldText, newText) },

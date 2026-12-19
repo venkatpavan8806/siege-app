@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 
-type CheckResult = {
-  changed: boolean;
+type PageResult = {
+  changed?: boolean;
   alert?: {
     aiRiskScore: number;
     aiExplanation: string;
@@ -12,6 +12,24 @@ type CheckResult = {
   degraded?: boolean;
   error?: string;
 };
+
+type CheckResult = PageResult & {
+  subpages?: Array<{ url: string; result: PageResult }>;
+};
+
+const SEVERITY_RANK: Record<string, number> = { LOW: 1, MEDIUM: 2, HIGH: 3 };
+
+// A scan covers the base page and its subpages, so show the most severe
+// change found on any of them rather than only the base page's result.
+function worstResult(data: CheckResult): PageResult & { url?: string } {
+  const pages: Array<PageResult & { url?: string }> = [
+    data,
+    ...(data.subpages ?? []).map((s) => ({ ...s.result, url: s.url })),
+  ];
+  const rank = (p: PageResult) =>
+    p.alert ? SEVERITY_RANK[p.alert.severity] ?? 0 : -1;
+  return pages.reduce((worst, p) => (rank(p) > rank(worst) ? p : worst));
+}
 
 function severityColor(severity: string): string {
   switch (severity) {
@@ -28,7 +46,7 @@ function severityColor(severity: string): string {
 
 export default function CheckButton({ assetId }: { assetId: string }) {
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<CheckResult | null>(null);
+  const [result, setResult] = useState<ReturnType<typeof worstResult> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleCheck() {
@@ -49,7 +67,8 @@ export default function CheckButton({ assetId }: { assetId: string }) {
         return;
       }
 
-      setResult(data);
+      setResult(worstResult(data));
+      window.dispatchEvent(new Event("siege:scan-complete"));
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -100,6 +119,9 @@ export default function CheckButton({ assetId }: { assetId: string }) {
                 RISK SCORE: <span style={{ color: severityColor(result.alert.severity) }}>{result.alert.aiRiskScore}</span>
               </span>
           </div>
+          {result.url && (
+            <p className="text-[11px] text-[#A8B5C7] break-all">SUBPAGE: {result.url}</p>
+          )}
           {result.degraded && (
             <div className="text-[var(--warning-amber)] text-[10px] tracking-widest uppercase mt-2 mb-2 bg-[rgba(240,165,0,0.1)] p-1 border border-[var(--warning-amber)]">
               ⚠ AUTOMATED SCORING OFFLINE — MANUAL REVIEW REQUIRED.

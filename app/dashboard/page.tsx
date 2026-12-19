@@ -112,7 +112,7 @@ export default async function DashboardPage() {
                     </div>
 
                     <div className="flex-1">
-                        <AlertsPanel />
+                        <AlertsPanel canResolve={session.role === "ADMIN"} />
                     </div>
                     <div>
                         <BehavioralSignals />

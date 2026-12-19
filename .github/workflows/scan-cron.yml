@@ -11,5 +11,5 @@ jobs:
     steps:
       - name: Call scan endpoint
         run: |
-          curl -X GET "https://siege-app-pvmc.vercel.app/api/cron/scan-assets" \
+          curl --fail-with-body -X GET "https://siege-app-pvmc.vercel.app/api/cron/scan-assets" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

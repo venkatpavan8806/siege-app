@@ -1,23 +1,30 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
     const router = useRouter();
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    // Until React takes over, a submit would just reload the page.
+    const [ready, setReady] = useState(false);
+    useEffect(() => setReady(true), []);
 
-    async function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+        // Read the fields directly: text typed or autofilled before React takes
+        // over never triggers onChange, so state would miss it.
+        const form = new FormData(e.currentTarget);
         setError(null);
         setLoading(true);
         try {
             const res = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({
+                    email: form.get("email"),
+                    password: form.get("password"),
+                }),
             });
             const data = await res.json();
             if (!res.ok) {
@@ -42,16 +49,16 @@ export default function LoginPage() {
                     <h1 className="text-3xl text-[#E8ECF1]">Breach Command</h1>
                 </div>
 
-                <form onSubmit={handleSubmit}>
+                <form method="post" onSubmit={handleSubmit}>
                     <div className="mb-5">
                         <label htmlFor="email" className="block text-[11px] uppercase tracking-[0.1em] text-[#8c9baf] mb-2 font-bold">
                             Operator Email
                         </label>
                         <input
                             id="email"
+                            name="email"
                             type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="username"
                             required
                             className="hud-input"
                             placeholder="operator@sys-siege.net"
@@ -63,9 +70,9 @@ export default function LoginPage() {
                         </label>
                         <input
                             id="password"
+                            name="password"
                             type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            autoComplete="current-password"
                             required
                             className="hud-input"
                             placeholder="••••••••"
@@ -80,7 +87,7 @@ export default function LoginPage() {
 
                     <button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || !ready}
                         className="hud-button w-full tracking-[0.15em]"
                     >
                         {loading ? "AUTHENTICATING..." : "INITIATE SESSION"}
